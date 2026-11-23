@@ -1,13 +1,12 @@
 package com.bookStore.bookstore.openapi.support;
 
-import com.bookStore.bookstore.Services.BookService;
+import com.bookStore.bookstore.service.BookServiceInterface;
 import com.bookStore.bookstore.openapi.api.BooksApiDelegate;
 import com.bookStore.bookstore.openapi.model.BookRequest;
 import com.bookStore.bookstore.openapi.model.BookResponse;
 import com.bookStore.bookstore.openapi.model.PageBookResponse;
-import org.springframework.data.domain.PageRequest;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -15,19 +14,15 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 @Service
+@AllArgsConstructor
 public class BooksApiDelegateImpl implements BooksApiDelegate {
 
-	private final BookService bookService;
+	private final BookServiceInterface bookService;
 	private final BookOpenApiMapper mapper;
-
-	public BooksApiDelegateImpl(BookService bookService, BookOpenApiMapper mapper) {
-		this.bookService = bookService;
-		this.mapper = mapper;
-	}
 
 	@Override
 	public ResponseEntity<PageBookResponse> listBooks(String q, Integer page, Integer size, String sort) {
-		Pageable pageable = toPageable(page, size, sort);
+		Pageable pageable = OpenApiPageableSupport.toPageable(page, size, sort, "title,asc");
 		PageBookResponse body = mapper.toPageBookResponse(bookService.findAll(q, pageable));
 		return ResponseEntity.ok(body);
 	}
@@ -57,25 +52,4 @@ public class BooksApiDelegateImpl implements BooksApiDelegate {
 		return ResponseEntity.noContent().build();
 	}
 
-	private static Pageable toPageable(Integer page, Integer size, String sort) {
-		int pageIndex = page != null ? page : 0;
-		int pageSize = size != null ? size : 10;
-		Sort sortSpec = parseSort(sort);
-		return PageRequest.of(pageIndex, pageSize, sortSpec);
-	}
-
-	private static Sort parseSort(String sort) {
-		if (sort == null || sort.isBlank()) {
-			return Sort.by(Sort.Direction.ASC, "title");
-		}
-		String[] parts = sort.split(",", 2);
-		String property = parts[0].trim();
-		if (parts.length == 1 || parts[1].isBlank()) {
-			return Sort.by(property);
-		}
-		Sort.Direction direction = "desc".equalsIgnoreCase(parts[1].trim())
-				? Sort.Direction.DESC
-				: Sort.Direction.ASC;
-		return Sort.by(direction, property);
-	}
 }
