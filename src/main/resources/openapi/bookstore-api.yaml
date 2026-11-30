@@ -3,7 +3,9 @@ openapi: 3.0.3
 
 info:
   title: Bookstore API
-  description: Bookstore REST API (contract-first). Implementations live in `openapi.support.*ApiDelegateImpl`.
+  description: |
+    Contract-first API. Edit this file, run `mvnw generate-sources`, then implement generated `openapi.api.*Api`
+    interfaces in `controller` (replaces the old delegate pattern). DTOs are `openapi.model.*`.
   version: 1.0.0
 
 servers:

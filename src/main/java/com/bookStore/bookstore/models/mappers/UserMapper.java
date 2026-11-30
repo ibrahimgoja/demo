@@ -1,8 +1,8 @@
 package com.bookStore.bookstore.models.mappers;
 
-import com.bookStore.bookstore.models.dto.request.UserRequest;
-import com.bookStore.bookstore.models.dto.response.UserResponse;
 import com.bookStore.bookstore.models.entity.UserEntity;
+import com.bookStore.bookstore.openapi.model.UserRequest;
+import com.bookStore.bookstore.openapi.model.UserResponse;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -11,3 +11,8 @@ bookstore:
   rate-limit:
     enabled: true
     requests-per-minute: 100
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-min-32-characters-long}
+    access-token-minutes: 15
+    refresh-token-days: 7
+    cookie-secure: ${JWT_COOKIE_SECURE:false}

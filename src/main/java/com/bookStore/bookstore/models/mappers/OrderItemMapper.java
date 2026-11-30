@@ -1,7 +1,7 @@
 package com.bookStore.bookstore.models.mappers;
 
-import com.bookStore.bookstore.models.dto.response.OrderItemResponse;
 import com.bookStore.bookstore.models.entity.OrderItemEntity;
+import com.bookStore.bookstore.openapi.model.OrderItemResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

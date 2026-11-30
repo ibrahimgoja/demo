@@ -32,6 +32,7 @@
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
 		<bucket4j.version>8.14.0</bucket4j.version>
+		<jjwt.version>0.12.6</jjwt.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -115,6 +116,23 @@
 			<groupId>com.bucket4j</groupId>
 			<artifactId>bucket4j_jdk17-core</artifactId>
 			<version>${bucket4j.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>${jjwt.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>${jjwt.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>${jjwt.version}</version>
+			<scope>runtime</scope>
 		</dependency>
 	</dependencies>
 
@@ -201,7 +219,8 @@
 							<configOptions>
 								<generateApplication>false</generateApplication>
 								<useSpringBoot3>true</useSpringBoot3>
-								<delegatePattern>true</delegatePattern>
+								<interfaceOnly>true</interfaceOnly>
+								<skipDefaultInterface>false</skipDefaultInterface>
 								<useTags>true</useTags>
 								<documentationProvider>springdoc</documentationProvider>
 								<dateLibrary>java8</dateLibrary>
@@ -228,9 +247,27 @@
 							<target>
 								<delete dir="${project.build.directory}/generated-sources/openapi/src/test" quiet="true"/>
 								<delete quiet="true">
-									<fileset dir="${project.build.directory}/generated-sources/openapi" includes="**/OpenApiGeneratorApplication.java,**/OpenApiGeneratorApplicationTests.java,**/HomeController.java"/>
+									<fileset dir="${project.build.directory}/generated-sources/openapi" includes="**/OpenApiGeneratorApplication.java,**/OpenApiGeneratorApplicationTests.java,**/HomeController.java,**/*ApiController.java,**/*ApiDelegate.java"/>
 								</delete>
 							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>add-openapi-generated-sources</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>${project.build.directory}/generated-sources/openapi/src/main/java</source>
+							</sources>
 						</configuration>
 					</execution>
 				</executions>
