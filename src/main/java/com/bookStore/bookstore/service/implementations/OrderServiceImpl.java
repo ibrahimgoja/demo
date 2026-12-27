@@ -1,5 +1,7 @@
 package com.bookStore.bookstore.service.implementations;
 
+import com.bookStore.bookstore.events.DomainEventRecorder;
+import com.bookStore.bookstore.events.DomainEventTypes;
 import com.bookStore.bookstore.openapi.model.OrderResponse;
 import com.bookStore.bookstore.models.entity.CartItemEntity;
 import com.bookStore.bookstore.models.entity.OrderEntity;
@@ -21,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -32,6 +35,7 @@ public class OrderServiceImpl implements OrderService {
 	private final UserRepository userRepository;
 	private final CartItemRepository cartItemRepository;
 	private final OrderMapper orderMapper;
+	private final DomainEventRecorder domainEventRecorder;
 
 	@Override
 	public Page<OrderResponse> findAll(Pageable pageable) {
@@ -93,6 +97,7 @@ public class OrderServiceImpl implements OrderService {
 
 		order.setTotalPrice(total);
 		OrderEntity saved = orderRepository.save(order);
+		domainEventRecorder.record(DomainEventTypes.ORDER_CREATED, saved.getId(), orderPayload(saved));
 		cartItemRepository.deleteAll(cartItems);
 
 		return orderMapper.toResponse(saved);
@@ -101,9 +106,16 @@ public class OrderServiceImpl implements OrderService {
 	@Override
 	@Transactional
 	public void delete(UUID id) {
-		if (!orderRepository.existsById(id)) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found with id: " + id);
-		}
-		orderRepository.deleteById(id);
+		OrderEntity order = orderRepository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found with id: " + id));
+		orderRepository.delete(order);
+		domainEventRecorder.record(DomainEventTypes.ORDER_DELETED, order.getId(), orderPayload(order));
+	}
+
+	private static Map<String, Object> orderPayload(OrderEntity order) {
+		return Map.of(
+				"userId", order.getUser().getId(),
+				"totalPrice", order.getTotalPrice().toPlainString(),
+				"items", order.getItems().size());
 	}
 }

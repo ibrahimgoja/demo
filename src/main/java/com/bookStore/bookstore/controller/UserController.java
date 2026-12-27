@@ -1,6 +1,8 @@
 package com.bookStore.bookstore.controller;
 
 import com.bookStore.bookstore.openapi.api.UsersApi;
+import com.bookStore.bookstore.openapi.model.LoginRequest;
+import com.bookStore.bookstore.openapi.model.LoginResponse;
 import com.bookStore.bookstore.openapi.model.PageUserResponse;
 import com.bookStore.bookstore.openapi.model.UserRequest;
 import com.bookStore.bookstore.openapi.model.UserResponse;
@@ -12,7 +14,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import java.util.UUID;
 
@@ -22,7 +30,20 @@ public class UserController implements UsersApi {
 
 	private final UserService userService;
 
+	@GetMapping("/api/users/me")
+	@PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+	public ResponseEntity<UserResponse> currentUser(@AuthenticationPrincipal Jwt jwt) {
+		return ResponseEntity.ok(userService.getCurrentUser(jwt));
+	}
+
 	@Override
+	@PreAuthorize("permitAll()")
+	public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
+		return ResponseEntity.ok(userService.login(loginRequest));
+	}
+
+	@Override
+	@PreAuthorize("hasRole('SUPER-ADMIN')")
 	public ResponseEntity<PageUserResponse> listUsers(Integer page, Integer size, String sort) {
 		Pageable pageable = pageable(page, size, sort, "username,asc");
 		Page<UserResponse> result = userService.findAll(pageable);
@@ -30,22 +51,26 @@ public class UserController implements UsersApi {
 	}
 
 	@Override
+	@PreAuthorize("hasRole('SUPER-ADMIN')")
 	public ResponseEntity<UserResponse> getUserById(UUID id) {
 		return ResponseEntity.ok(userService.findById(id));
 	}
 
 	@Override
+	@PreAuthorize("hasAnyRole('ADMIN', 'SUPER-ADMIN')")
 	public ResponseEntity<UserResponse> createUser(UserRequest userRequest) {
 		UserResponse body = userService.create(userRequest);
 		return ResponseEntity.status(HttpStatus.CREATED).body(body);
 	}
 
 	@Override
+	@PreAuthorize("hasRole('SUPER-ADMIN')")
 	public ResponseEntity<UserResponse> updateUser(UUID id, UserRequest userRequest) {
 		return ResponseEntity.ok(userService.update(id, userRequest));
 	}
 
 	@Override
+	@PreAuthorize("hasRole('SUPER-ADMIN')")
 	public ResponseEntity<Void> deleteUser(UUID id) {
 		userService.delete(id);
 		return ResponseEntity.noContent().build();

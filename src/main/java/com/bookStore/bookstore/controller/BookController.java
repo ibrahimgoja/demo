@@ -12,12 +12,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN', 'SUPER-ADMIN')")
 public class BookController implements BooksApi {
 
 	private final BookService bookService;
@@ -35,17 +37,20 @@ public class BookController implements BooksApi {
 	}
 
 	@Override
+	@PreAuthorize("hasAnyRole('ADMIN', 'SUPER-ADMIN')")
 	public ResponseEntity<BookResponse> createBook(BookRequest bookRequest) {
 		BookResponse body = bookService.create(bookRequest);
 		return ResponseEntity.status(HttpStatus.CREATED).body(body);
 	}
 
 	@Override
+	@PreAuthorize("hasAnyRole('ADMIN', 'SUPER-ADMIN')")
 	public ResponseEntity<BookResponse> updateBook(UUID id, BookRequest bookRequest) {
 		return ResponseEntity.ok(bookService.update(id, bookRequest));
 	}
 
 	@Override
+	@PreAuthorize("hasAnyRole('ADMIN', 'SUPER-ADMIN')")
 	public ResponseEntity<Void> deleteBook(UUID id) {
 		bookService.delete(id);
 		return ResponseEntity.noContent().build();

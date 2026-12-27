@@ -5,8 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -32,7 +30,6 @@ import java.util.UUID;
 public class UserEntity extends AuditableEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
 
 	@Email
@@ -41,9 +38,6 @@ public class UserEntity extends AuditableEntity {
 
 	@Column(nullable = false, unique = true)
 	private String username;
-
-	@Column(nullable = false, length = 72)
-	private String password;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)

@@ -12,7 +12,7 @@ import org.mapstruct.ReportingPolicy;
 public interface UserMapper {
 
 	@Mapping(target = "id", ignore = true)
-	@Mapping(target = "password", ignore = true)
+	@Mapping(target = "role", ignore = true)
 	@Mapping(target = "cartItems", ignore = true)
 	@Mapping(target = "orders", ignore = true)
 	UserEntity toEntity(UserRequest request);

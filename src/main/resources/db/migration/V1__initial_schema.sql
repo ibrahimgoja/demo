@@ -4,8 +4,7 @@
 CREATE TABLE users (
     id          UUID         NOT NULL,
     email       VARCHAR(255) NOT NULL,
-    username    VARCHAR(255) NOT NULL,
-    password    VARCHAR(72)  NOT NULL,
+    username    VARCHAR(100) NOT NULL,
     created_by  VARCHAR(255) NOT NULL,
     created_at  TIMESTAMP    NOT NULL,
     updated_at  TIMESTAMP    NOT NULL,

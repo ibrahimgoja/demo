@@ -109,6 +109,28 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/users/login:
+    post:
+      tags: [users]
+      operationId: login
+      summary: Sign in (proxies Keycloak password grant; returns tokens)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+
   /api/users:
     get:
       tags: [users]
@@ -651,6 +673,40 @@ components:
         numberOfElements:
           type: integer
 
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 100
+        password:
+          type: string
+          minLength: 1
+          maxLength: 100
+          writeOnly: true
+
+    LoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        expires_in:
+          type: integer
+          format: int64
+        refresh_token:
+          type: string
+        token_type:
+          type: string
+        scope:
+          type: string
+
+    UserRole:
+      type: string
+      enum: [CUSTOMER, ADMIN]
+      description: Keycloak client role on client bookstore (defaults to CUSTOMER on create)
+
     UserRequest:
       type: object
       required: [email, username]
@@ -668,6 +724,8 @@ components:
           minLength: 4
           maxLength: 100
           writeOnly: true
+        role:
+          $ref: '#/components/schemas/UserRole'
 
     UserResponse:
       type: object
@@ -680,6 +738,8 @@ components:
           type: string
         username:
           type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
 
     PageUserResponse:
       type: object

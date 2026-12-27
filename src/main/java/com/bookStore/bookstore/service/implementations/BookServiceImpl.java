@@ -1,5 +1,7 @@
 package com.bookStore.bookstore.service.implementations;
 
+import com.bookStore.bookstore.events.DomainEventRecorder;
+import com.bookStore.bookstore.events.DomainEventTypes;
 import com.bookStore.bookstore.openapi.model.BookRequest;
 import com.bookStore.bookstore.openapi.model.BookResponse;
 import com.bookStore.bookstore.models.entity.BookEntity;
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -28,6 +31,7 @@ public class BookServiceImpl implements BookService {
 
 	private final BookRepository bookRepository;
 	private final BookMapper bookMapper;
+	private final DomainEventRecorder domainEventRecorder;
 
 	@Override
 	public Page<BookResponse> findAll(String keyword, Pageable pageable) {
@@ -63,6 +67,7 @@ public class BookServiceImpl implements BookService {
 		}
 		try {
 			BookEntity saved = bookRepository.save(bookMapper.toEntity(request));
+			domainEventRecorder.record(DomainEventTypes.BOOK_CREATED, saved.getId(), bookPayload(saved));
 			return bookMapper.toResponse(saved);
 		} catch (DataIntegrityViolationException ex) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN may already be in use");
@@ -86,9 +91,13 @@ public class BookServiceImpl implements BookService {
 	@Override
 	@Transactional
 	public void delete(UUID id) {
-		if (!bookRepository.existsById(id)) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found with id: " + id);
-		}
-		bookRepository.deleteById(id);
+		BookEntity book = bookRepository.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found with id: " + id));
+		bookRepository.delete(book);
+		domainEventRecorder.record(DomainEventTypes.BOOK_DELETED, book.getId(), bookPayload(book));
+	}
+
+	private static Map<String, Object> bookPayload(BookEntity book) {
+		return Map.of("title", book.getTitle(), "isbn", book.getIsbn());
 	}
 }
